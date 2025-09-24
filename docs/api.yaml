@@ -1,0 +1,377 @@
+openapi: 3.0.3
+info:
+  version: "1.0.0"
+  title: Monitoring API
+  description: API for managing projects, monitors, and their statuses.
+
+servers:
+  - url: https://api.example.com/api/v1
+
+paths:
+  /projects:
+    get:
+      summary: List all projects
+      responses:
+        200:
+          description: List of projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Project"
+
+    post:
+      summary: Create a new project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InsertProject"
+      responses:
+        201:
+          description: Project created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+
+  /projects/{project_id}:
+    parameters:
+      - $ref: "#/components/parameters/ProjectId"
+    get:
+      summary: Get a project by ID
+      responses:
+        200:
+          description: Project found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+
+    put:
+      summary: Update a project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Project"
+      responses:
+        200:
+          description: Project updated
+
+    delete:
+      summary: Delete a project
+      responses:
+        204:
+          description: Project deleted
+
+  /projects/{project_id}/monitors:
+    parameters:
+      - $ref: "#/components/parameters/ProjectId"
+    get:
+      summary: List monitors for a project
+      responses:
+        200:
+          description: List of monitors
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Monitor"
+
+    post:
+      summary: Create a monitor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InsertMonitor"
+      responses:
+        201:
+          description: Monitor created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+
+  /projects/{project_id}/monitors/{monitor_id}:
+    parameters:
+      - $ref: "#/components/parameters/ProjectId"
+      - $ref: "#/components/parameters/MonitorId"
+    get:
+      summary: Get monitor by ID
+      responses:
+        200:
+          description: Monitor found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Monitor"
+
+    put:
+      summary: Update a monitor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Monitor"
+      responses:
+        200:
+          description: Monitor updated
+
+    delete:
+      summary: Delete a monitor
+      responses:
+        204:
+          description: Monitor deleted
+
+  /projects/{project_id}/monitors/{monitor_id}/status:
+    parameters:
+      - $ref: "#/components/parameters/ProjectId"
+      - $ref: "#/components/parameters/MonitorId"
+      - in: query
+        name: from
+        required: false
+        schema:
+          type: number
+        description: The oldest time the status is conducted
+      - in: query
+        name: to
+        required: false
+        schema:
+          type: number
+        description: The nearest time the status is conducted
+    get:
+      summary: Get status for a monitor
+      description: Fetch all statuses satisfying time restrictions in query. If no query, all statuses are sent.
+      responses:
+        200:
+          description: Monitor status
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Status"
+  /projects/{project_id}/monitors/{monitor_id}/badge:
+    parameters:
+      - $ref: "#/components/parameters/ProjectId"
+      - $ref: "#/components/parameters/MonitorId"
+    get:
+      summary: Get badge url for the latest status of the monitor
+      description: Returns a url with an svg of a badge containing information about the latest status check. If no status check has been done, it returns a predefined, but still valid, url.
+      responses:
+        200:
+          description: Badge url
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - badgeUrl
+                properties:
+                  badgeUrl:
+                    type: string
+                    description: The url with the badge
+
+    
+
+components:
+  parameters:
+    ProjectId:
+      name: project_id
+      in: path
+      required: true
+      schema:
+        type: string
+
+    MonitorId:
+      name: monitor_id
+      in: path
+      required: true
+      schema:
+        type: string
+
+  schemas:
+    Project:
+      type: object
+      required:
+        - _id
+        - label
+        - description
+        - tags
+      properties:
+        _id:
+          type: string
+          description: Convertible to MongoDB's Bson.ObjectId()
+        userId:
+          type: string
+        label:
+          type: string
+        description:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    InsertProject:
+      type: object
+      required:
+        - label
+        - description
+        - tags
+      properties:
+        userId:
+          type: string
+        label:
+          type: string
+        description:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    PingParams:
+      type: object
+      required:
+        - host
+        - port
+      properties:
+        host:
+          type: string
+          example: "google.com"
+        port:
+          type: integer
+          minimum: 1
+          maximum: 65535
+
+    WebsiteParams:
+      type: object
+      required:
+        - url
+        - checkStatus
+        - keywords
+      properties:
+        url:
+          type: string
+          format: uri
+          example: "https://google.com"
+        checkStatus:
+          type: boolean
+        keywords:
+          type: array
+          items:
+            type: string
+
+    Monitor:
+      type: object
+      required:
+        - _id
+        - projectId
+        - label
+        - periodicity
+        - type
+        - badgeLabel
+      properties:
+        _id:
+          type: string
+          description: Convertible to MongoDB's Bson.ObjectId()
+        projectId:
+          type: string
+        label:
+          type: string
+        periodicity:
+          type: integer
+        type:
+          type: string
+          enum: [ping, website]
+        params:
+          oneOf:
+            - $ref: '#/components/schemas/PingParams'
+            - $ref: '#/components/schemas/WebsiteParams'
+        badgeLabel:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    InsertMonitor:
+      type: object
+      required:
+        - projectId
+        - label
+        - periodicity
+        - type
+        - badgeLabel
+      properties:
+        projectId:
+          type: string
+        label:
+          type: string
+        periodicity:
+          type: integer
+        type:
+          type: string
+          enum: [ping, website]
+        params:
+          oneOf:
+            - $ref: '#/components/schemas/PingParams'
+            - $ref: '#/components/schemas/WebsiteParams'
+        badgeLabel:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    Status:
+      type: object
+      required:
+        - monitor_id
+        - date
+        - ok
+        - response_time
+      properties:
+        monitor_id:
+          type: object
+          properties:
+            $oid:
+              type: string
+        date:
+          type: string
+          format: date-time
+        ok:
+          type: boolean
+        response_time:
+          type: number

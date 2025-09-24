@@ -1,0 +1,73 @@
+version: '3.8'
+
+services:
+  frontend:
+      build:
+        context: ./frontend
+        dockerfile: Dockerfile
+      image: monitoring/frontend:latest
+      ports:
+        - "${HTTP_MAIN_PORT:-8080}:80"
+      environment:
+        - HTTP_BACKEND_PORT=${HTTP_BACKEND_PORT:-8082}
+      depends_on:
+        backend:
+          condition: service_healthy
+      restart: unless-stopped
+  backend:
+    image: monitoring/backend:latest
+    build:
+      context: ./backend/
+      dockerfile: Dockerfile
+    ports:
+      - "${HTTP_BACKEND_PORT}:8081"
+    environment:
+      - MONGO_DATABASE_NAME=${MONGO_DATABASE_NAME:-monitordb}
+      - MONGO_URI=mongodb://${MONGO_ROOT_USERNAME:-rootUser}:${MONGO_ROOT_PASSWORD:-source123}@mongo:27017/${MONGO_DATABASE_NAME:-monitordb}?authSource=admin
+      - HTTP_BACKEND_PORT=${HTTP_BACKEND_PORT:-8082}
+      - PRODUCTION=${PRODUCTION:-true}
+    healthcheck:
+      test: ["CMD-SHELL", "deno eval \"(async () => { const res = await fetch('http://localhost:$${HTTP_BACKEND_PORT}'); if (res.status !== 200) Deno.exit(1); })()\""]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    depends_on:
+      mongo:
+        condition: service_healthy
+  
+  monitor-service:
+    image: monitoring/monitor-service
+    build:
+      context: ./monitoring-service
+      dockerfile: Dockerfile
+    environment:
+      - MONGO_URI=mongodb://${MONGO_ROOT_USERNAME:-rootUser}:${MONGO_ROOT_PASSWORD:-source123}@mongo:27017/${MONGO_DATABASE_NAME:-monitordb}?authSource=admin
+      - MONITOR_POLLING_INTERVAL_MS=${MONITOR_POLLING_INTERVAL:-30000}
+      - MONGO_DATABASE_NAME=${MONGO_DATABASE_NAME:-monitordb}
+    depends_on:
+      backend:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+  mongo:
+    build:
+      context: ./mongo-database
+    image: monitoring/db:latest
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_ROOT_USERNAME:-rootUser}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_ROOT_PASSWORD:-source123}
+      - MONGO_INITDB_DATABASE=${MONGO_DATABASE_NAME:-monitordb}
+    healthcheck:
+      test: ["CMD-SHELL", "timeout 5 bash -c 'cat < /dev/null > /dev/tcp/localhost/27017' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  mongo_data:

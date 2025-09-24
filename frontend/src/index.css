@@ -1,0 +1,958 @@
+/* ========== Base theme & reset ========== */
+:root {
+  --bg: #0b1020;
+  --surface: #121a2b;
+  --surface-2: #0f1627;
+  --text: #e9edf5;
+  --muted: #9aa5b1;
+  --accent: #6ee7ff;
+  --accent-2: #7c3aed;
+  --ring: rgba(110, 231, 255, 0.45);
+  --border: rgba(255, 255, 255, 0.08);
+  --bg-deep-navy: #0b1020;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  margin: 0;
+  color: var(--text);
+  background:
+    radial-gradient(
+      1200px 600px at 10% -10%,
+      color-mix(in srgb, var(--accent-2) 25%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      900px 500px at 110% -20%,
+      color-mix(in srgb, var(--accent) 22%, transparent),
+      transparent 55%
+    ),
+    var(--bg);
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    'Noto Sans',
+    'Liberation Sans',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 45%, #fff 0%);
+  color: #001018;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+code,
+kbd {
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+    monospace;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ========== App shell layout ========== */
+.app-shell {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+main {
+  flex: 1;
+  padding-block: 28px;
+  padding-bottom: 20px;
+}
+
+/* Utilities */
+.muted {
+  color: var(--muted);
+}
+.hr {
+  height: 1px;
+  background: var(--border);
+  margin: 24px 0;
+}
+
+/* ========== Modern Header (glass + underline + burger) ========== */
+.hdr {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  backdrop-filter: saturate(160%) blur(10px);
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  border-bottom: 1px solid var(--border);
+  transition:
+    box-shadow 0.25s ease,
+    border-color 0.25s ease,
+    background 0.25s ease;
+}
+.hdr.is-scrolled {
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+  border-bottom-color: rgba(255, 255, 255, 0.16);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+}
+.hdr__inner {
+  min-height: 68px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Brand */
+.hdr__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.hdr__brand-text {
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+.hdr__accent {
+  background: linear-gradient(90deg, var(--accent-2), #2563eb);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hdr__logo {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: conic-gradient(from 220deg at 50% 50%, var(--accent-2), #2563eb, var(--accent));
+  box-shadow: 0 0 24px rgba(124, 58, 237, 0.45);
+}
+
+/* Burger */
+.hdr__burger {
+  justify-self: end;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+.hdr__burger:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.hdr__burger:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 6px var(--ring);
+}
+.hdr__burger span {
+  width: 20px;
+  height: 2px;
+  background: var(--text);
+  transition:
+    transform 0.25s ease,
+    opacity 0.2s ease;
+}
+.hdr__burger.is-open span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+.hdr__burger.is-open span:nth-child(2) {
+  opacity: 0;
+}
+.hdr__burger.is-open span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+/* Nav */
+.nav {
+  grid-column: 1 / -1;
+  display: none;
+  padding: 10px 0 14px;
+}
+.nav.is-open {
+  display: grid;
+  gap: 6px;
+}
+
+.nav__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.65rem 0.9rem;
+  border-radius: 12px;
+  color: var(--muted);
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+.nav__link:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.05);
+}
+/* animated underline */
+.nav__link::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 8px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent-2), #2563eb);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.22s ease;
+}
+.nav__link:hover::after {
+  transform: scaleX(1);
+}
+.nav__link.is-active {
+  color: var(--text);
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.08);
+}
+.nav__link.is-active::after {
+  transform: scaleX(1);
+}
+.nav__link:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 6px var(--ring);
+}
+
+/* CTA v nave */
+.nav__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 6px;
+  padding: 0.7rem 1rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-2), #2563eb);
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  transition: filter 0.2s ease;
+}
+.nav__cta:hover {
+  filter: brightness(1.06);
+}
+.nav__cta:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 6px var(--ring);
+}
+
+/* ≥768px: vodorovne menu, burger preč */
+@media (min-width: 768px) {
+  .hdr__inner {
+    grid-template-columns: auto 1fr auto;
+  }
+  .hdr__burger {
+    display: none;
+  }
+  .nav {
+    grid-column: 2 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0;
+  }
+  .nav__cta {
+    margin: 0 0 0 0.4rem;
+  }
+}
+
+/* ========== Buttons ========== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1rem;
+  border-radius: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  transition:
+    transform 0.06s ease,
+    background 0.2s ease,
+    border-color 0.2s ease,
+    filter 0.2s ease;
+}
+.btn:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 6px var(--ring);
+}
+
+.btn-primary {
+  color: #fff;
+  border-color: transparent;
+  background: linear-gradient(90deg, var(--accent-2), #2563eb);
+}
+.btn-primary:hover {
+  filter: brightness(1.06);
+}
+
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+}
+
+/* ========== Hero / Landing ========== */
+.hero {
+  padding: 64px 0 24px;
+}
+.hero-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-items: flex-start;
+}
+.hero h1 {
+  font-size: clamp(1.9rem, 4vw, 3rem);
+  line-height: 1.08;
+  margin: 0;
+}
+.lead {
+  font-size: 1.1rem;
+  color: var(--muted);
+  max-width: 60ch;
+}
+.cta-row {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+.badge-examples {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  opacity: 0.95;
+}
+
+/* ========== Cards / Surfaces ========== */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+}
+
+/* ========== Features grid ========== */
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin: 36px auto;
+}
+.feature {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 16px;
+  border-radius: 14px;
+}
+.feature h3 {
+  margin: 0.2rem 0 0.4rem 0;
+  font-size: 1.05rem;
+}
+.feature p {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* ========== How-to section ========== */
+.howto {
+  margin: 52px 0;
+  padding: 36px 0;
+  border-block: 1px solid var(--border);
+}
+.howto h2 {
+  margin-top: 0;
+}
+.howto ol {
+  padding-left: 1.2rem;
+}
+.howto code {
+  background: rgba(255, 255, 255, 0.08);
+  padding: 0.15rem 0.35rem;
+  border-radius: 0.4rem;
+}
+
+/* ========== Footer ========== */
+.site-footer {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.footer-inner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  padding: 20px 0;
+  color: var(--muted);
+}
+
+/* ========== Tables (ak budeš potrebovať) ========== */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.table th,
+.table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.table th {
+  text-align: left;
+  color: var(--muted);
+  font-weight: 600;
+}
+.table tr:hover td {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+/* ========== Forms (základ) ========== */
+.input,
+.select {
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.7rem;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text);
+}
+.input:focus,
+.select:focus {
+  outline: none;
+  box-shadow: 0 0 0 6px var(--ring);
+}
+
+/* ========== Accessibility & motion prefs ========== */
+:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 6px var(--ring);
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ========== Form vytvoriť projekt ==============*/
+.form-center {
+  min-height: 70vh; /* vertikálne vystredenie v rámci stránky */
+  display: grid;
+  place-items: center; /* center X aj Y */
+}
+
+.form-card {
+  width: 100%;
+  max-width: 540px; /* tvoja pôvodná šírka */
+}
+
+.descriptionTextArea {
+  max-width: 472px;
+}
+
+/* text labelu ↑ a input/textarea ↓ s medzerou */
+.form-card label {
+  display: grid; /* alebo: display:flex; flex-direction: column; */
+  gap: 8px; /* tu si nastav vzdialenosť medzi textom a inputom */
+}
+.form-card label + label {
+  margin-top: 12px;
+}
+
+/* Tagy ako malé obdĺžniky */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px; /* ak ich máš v karte pod popisom */
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 22px; /* malé obdĺžniky */
+  padding: 0 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font-size: 0.8rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tag--muted {
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.03);
+  border-style: dashed;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+  padding-bottom: 20px;
+}
+.pagination__info {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.pagination__controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.page-btn {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 0.6rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  cursor: pointer;
+  font-weight: 600;
+}
+.page-btn:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+.page-btn.is-active {
+  background: linear-gradient(90deg, var(--accent-2), #2563eb);
+  color: #fff;
+  border-color: transparent;
+}
+.page-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.page-ellipsis {
+  padding: 0 0.5rem;
+  color: var(--muted);
+}
+/*projects buttons */
+/* kontajner na akčné tlačidlá v tabuľke */
+.table-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.action-btn {
+  margin: 4px;
+}
+
+/* základné “button-like” štýly pre <a> aj <button> s class="btn" */
+.btn,
+a.btn:link,
+a.btn:visited {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  font:
+    500 14px/1.1 system-ui,
+    -apple-system,
+    Segoe UI,
+    Roboto,
+    sans-serif;
+  padding: 8px 12px;
+  min-height: 34px;
+
+  border-radius: 8px;
+  border: 1px solid #2a2a2a;
+  color: #fff;
+  text-decoration: none; /* pre <a> */
+  cursor: pointer; /* aby sa <a> správalo ako button */
+}
+
+.btn:active {
+  transform: translateY(0.5px);
+}
+
+.btn:disabled,
+.btn[aria-busy='true'] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* veľkostná varianta */
+.btn--sm {
+  padding: 6px 10px;
+  min-height: 30px;
+  font-size: 13px;
+}
+/* farebné varianty (neutrálna / nebezpečná / primárna) */
+.btn--danger {
+  background: #7f1d1d;
+  border-color: #8b0000;
+  color: #fff;
+}
+/* projects - filtering */
+/* Layout & alignment */
+.filters--toolbar {
+  width: 100%;
+  max-width: 1040px; /* match the table in .container */
+  margin: 0 auto 16px; /* centered under the heading */
+}
+.filters__grid {
+  display: grid;
+  grid-template-columns: minmax(240px, 420px) auto auto; /* input | sort | actions */
+  align-items: end;
+  gap: 12px 16px;
+}
+@media (max-width: 860px) {
+  .filters__grid {
+    grid-template-columns: 1fr; /* stack on mobile */
+  }
+}
+
+/* Fields & labels */
+.filters__field {
+  display: grid;
+  gap: 6px;
+}
+.filters__label {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  opacity: 0.8;
+}
+
+/* Tie into your .input visual style */
+.input--sm {
+  height: 32px;
+  padding: 6px 10px;
+}
+
+/* Controls (buttons) */
+.filters__controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.filters__actions {
+  display: flex;
+  align-items: end;
+}
+
+.btn--pill {
+  border-radius: 9999px;
+  padding-inline: 12px;
+}
+
+/* Tags – pills, dark style */
+.filters__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.tag {
+  cursor: pointer;
+}
+.tag--pill {
+  border-radius: 9999px;
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.tag--pill:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.tag--pill.is-active {
+  background: rgba(99, 102, 241, 0.18); /* indigo-ish for dark */
+  border-color: rgba(99, 102, 241, 0.35);
+}
+
+/* Table header – clickable sort */
+.th-btn {
+  all: unset;
+  cursor: pointer;
+}
+th[aria-sort='ascending'] .th-btn,
+th[aria-sort='descending'] .th-btn {
+  text-decoration: none;
+}
+
+/* Project detail */
+
+/* Page actions */
+.detail-page-bar {
+  margin: 8px 0 12px;
+  display: flex;
+  justify-content: flex-start;
+}
+.detail-page-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Card */
+.detail-card {
+  max-width: 880px;
+  margin: 0 auto 24px;
+  padding: 20px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+.detail-card__head {
+  text-align: center;
+  margin-bottom: 6px;
+}
+.detail-title {
+  margin: 0;
+  line-height: 1.2;
+  font-size: 24px;
+}
+
+/* Sections */
+.detail-section {
+  padding: 16px 0;
+  display: block;
+}
+.detail-section + .detail-section {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.detail-section__title {
+  margin: 0 0 8px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.detail-section__text {
+  margin: 0;
+  white-space: pre-wrap; /* keep newlines from backend */
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+}
+.prop-row {
+  margin-top: 10px;
+  border-top: 1px solid #ffffff27;
+}
+.monitorOption {
+  background: var(--bg-deep-navy);
+}
+.input {
+  margin-bottom: 10px;
+}
+
+/* Chips (tags) */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 12px;
+}
+.chip--muted {
+  opacity: 0.7;
+  border-style: dashed;
+}
+
+/* Grid for meta (responsive) */
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px 18px;
+}
+@media (min-width: 700px) {
+  .detail-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .detail-field--full {
+    grid-column: 1 / -1;
+  }
+}
+
+.detail-field {
+  display: grid;
+  gap: 6px;
+}
+.detail-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.8;
+}
+.detail-value {
+  font-size: 14px;
+}
+.muted {
+  opacity: 0.85;
+}
+
+/* Small ghost button for ID copy */
+.btn--sm {
+  padding: 3px 8px;
+  font-size: 12px;
+  border-radius: 10px;
+}
+
+/* Monitors – filter grid v detail-section */
+.filters__grid--mon {
+  grid-template-columns: minmax(220px, 1fr) 160px 180px 140px;
+}
+@media (max-width: 860px) {
+  .filters__grid--mon {
+    grid-template-columns: 1fr;
+  }
+}
+
+/*Responsive monitor list*/
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+.table {
+  min-width: 720px;
+} /* ak treba */
+
+/* už máš: .table-wrap { overflow-x:auto } */
+/* nech sa na malých šírkach nescrolluje, lebo prerobíme layout */
+@media (max-width: 700px) {
+  .table-wrap {
+    overflow: visible;
+  }
+}
+
+/* mobilná karta-úprava tabuľky */
+@media (max-width: 700px) {
+  .table.table--responsive {
+    min-width: 0; /* zruš min-width, čo si dával pre scroll */
+    border: none; /* karty budú mať vlastné orámovanie */
+  }
+
+  .table.table--responsive thead {
+    display: none; /* skry hlavičku */
+  }
+
+  .table.table--responsive tbody {
+    display: grid;
+    gap: 12px; /* medzery medzi “kartami” */
+  }
+
+  .table.table--responsive tr {
+    display: block;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+
+  .table.table--responsive td {
+    display: grid;
+    grid-template-columns: 120px 1fr; /* label | hodnota */
+    gap: 8px;
+    padding: 6px 0;
+    border: 0; /* odstráň spodné čiary */
+  }
+
+  /* label pre každú bunku – berie sa z data-th */
+  .table.table--responsive td::before {
+    content: attr(data-th);
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  /* prvá/posledná bunka – menej vert. paddingu, nech karta nevyzerá nafúknuto */
+  .table.table--responsive td:first-child {
+    padding-top: 0;
+  }
+  .table.table--responsive td:last-child {
+    padding-bottom: 0;
+  }
+
+  /* akcie vedľa seba */
+  .table.table--responsive .table-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-start;
+  }
+
+  /* dlhé URL nech sa zalomia, nie odrezávajú */
+  .table.table--responsive .col-target {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    word-break: break-word; /* alebo: overflow-wrap:anywhere; */
+  }
+}
+
+
+.projects-centering {
+  max-width: 880px;
+  margin: 0 auto 24px;
+  padding: 20px;
+}
